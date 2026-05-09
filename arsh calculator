@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bug Free Calculator</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f172a,#020617);
+    overflow:hidden;
+    padding:20px;
+}
+
+.calculator{
+    width:360px;
+    max-width:95%;
+    padding:20px;
+    border-radius:28px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+}
+
+.display{
+    width:100%;
+    height:90px;
+    border:none;
+    outline:none;
+    border-radius:20px;
+    background:rgba(0,0,0,0.3);
+    color:#fff;
+    text-align:right;
+    padding:20px;
+    font-size:2.2rem;
+    margin-bottom:18px;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+button{
+    height:68px;
+    border:none;
+    border-radius:18px;
+    background:rgba(255,255,255,0.08);
+    color:white;
+    font-size:1.2rem;
+    cursor:pointer;
+    transition:0.15s;
+    border:1px solid rgba(255,255,255,0.1);
+    position:relative;
+    overflow:hidden;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    background:rgba(255,255,255,0.15);
+}
+
+button:active{
+    transform:scale(0.92);
+}
+
+button::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-120%;
+    width:100%;
+    height:100%;
+    background:linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.25),
+        transparent
+    );
+}
+
+button:hover::before{
+    left:120%;
+    transition:0.5s;
+}
+
+.operator{
+    background:linear-gradient(135deg,#ff7b00,#ff3d00);
+}
+
+.equal{
+    background:linear-gradient(135deg,#00c853,#00e676);
+    grid-column:span 2;
+}
+
+.clear{
+    background:linear-gradient(135deg,#ff1744,#ff5252);
+}
+
+.credit{
+    text-align:center;
+    margin-top:18px;
+    color:#ffffffcc;
+    font-size:14px;
+    letter-spacing:2px;
+    animation:glow 2s infinite alternate;
+}
+
+.credit span{
+    color:#00e5ff;
+    font-weight:bold;
+}
+
+@keyframes glow{
+    from{
+        opacity:0.6;
+        text-shadow:0 0 5px #00e5ff;
+    }
+    to{
+        opacity:1;
+        text-shadow:
+        0 0 10px #00e5ff,
+        0 0 20px #00e5ff;
+    }
+}
+
+@media(max-width:450px){
+
+    .display{
+        font-size:1.8rem;
+        height:80px;
+    }
+
+    button{
+        height:62px;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="calculator">
+
+<input type="text" id="display" class="display" readonly>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearDisplay()">AC</button>
+<button class="operator" onclick="backspace()">⌫</button>
+<button class="operator" onclick="append('%')">%</button>
+<button class="operator" onclick="append('/')">÷</button>
+
+<button onclick="append('7')">7</button>
+<button onclick="append('8')">8</button>
+<button onclick="append('9')">9</button>
+<button class="operator" onclick="append('*')">×</button>
+
+<button onclick="append('4')">4</button>
+<button onclick="append('5')">5</button>
+<button onclick="append('6')">6</button>
+<button class="operator" onclick="append('-')">−</button>
+
+<button onclick="append('1')">1</button>
+<button onclick="append('2')">2</button>
+<button onclick="append('3')">3</button>
+<button class="operator" onclick="append('+')">+</button>
+
+<button onclick="append('0')">0</button>
+<button onclick="append('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+
+<div class="credit">
+    CREATED BY <span>ARSH HASHMI</span>
+</div>
+
+</div>
+
+<script>
+
+const display = document.getElementById("display");
+
+function append(value){
+
+    const operators = ['+','-','*','/','%'];
+    const last = display.value.slice(-1);
+
+    if(
+        operators.includes(last) &&
+        operators.includes(value)
+    ){
+        return;
+    }
+
+    if(value === "."){
+        const parts = display.value.split(/[\+\-\*\/%]/);
+        const current = parts[parts.length - 1];
+
+        if(current.includes(".")){
+            return;
+        }
+    }
+
+    display.value += value;
+}
+
+function clearDisplay(){
+    display.value = "";
+}
+
+function backspace(){
+    display.value = display.value.slice(0,-1);
+}
+
+function calculate(){
+
+    try{
+
+        if(display.value === ""){
+            return;
+        }
+
+        let exp = display.value;
+
+        exp = exp.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+
+        const result = eval(exp);
+
+        if(result === Infinity || isNaN(result)){
+            display.value = "Error";
+            return;
+        }
+
+        display.value = parseFloat(result.toFixed(10));
+
+    }catch{
+        display.value = "Error";
+    }
+
+}
+
+document.addEventListener("keydown",(e)=>{
+
+    const key = e.key;
+
+    if("0123456789+-*/.%".includes(key)){
+        append(key);
+    }
+
+    else if(key === "Enter"){
+        e.preventDefault();
+        calculate();
+    }
+
+    else if(key === "Backspace"){
+        backspace();
+    }
+
+    else if(key === "Escape"){
+        clearDisplay();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
